@@ -5,6 +5,8 @@
 - автоожидания Playwright: явных sleep нет, expect() сам ждёт условия;
 - изоляция: каждый тест получает свой browser context (фикстура `page`).
 """
+import re
+
 import allure
 from playwright.sync_api import Page, expect
 
@@ -16,7 +18,7 @@ BASE_URL = "https://playwright.dev/"
 def test_home_page_title_and_hero(page: Page):
     page.goto(BASE_URL)
 
-    expect(page).to_have_title(lambda t: "Playwright" in t)
+    expect(page).to_have_title(re.compile("Playwright"))
     expect(page.get_by_role("link", name="Get started")).to_be_visible()
 
 
@@ -29,5 +31,5 @@ def test_get_started_opens_installation_page(page: Page):
         page.get_by_role("link", name="Get started").click()
 
     with allure.step("Проверить, что открылась страница Installation"):
-        expect(page).to_have_url(lambda url: "/docs/intro" in url)
+        expect(page).to_have_url(re.compile(r"/docs/intro"))
         expect(page.get_by_role("heading", name="Installation", exact=True)).to_be_visible()
