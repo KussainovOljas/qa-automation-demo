@@ -1,6 +1,6 @@
 # qa-automation-demo
 
-[![tests](https://github.com/Oljas333/qa-automation-demo/actions/workflows/tests.yml/badge.svg)](https://github.com/Oljas333/qa-automation-demo/actions/workflows/tests.yml)
+[![tests](https://github.com/KussainovOljas/qa-automation-demo/actions/workflows/tests.yml/badge.svg)](https://github.com/KussainovOljas/qa-automation-demo/actions/workflows/tests.yml)
 
 Небольшой учебный проект по автоматизации тестирования на Python.
 
