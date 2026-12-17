@@ -23,16 +23,28 @@ ENVELOPE = (
 )
 
 
-def call(op: str, a: int, b: int) -> httpx.Response:
-    return httpx.post(
-        URL,
-        content=ENVELOPE.format(op=op, a=a, b=b),
-        headers={
-            "Content-Type": "text/xml; charset=utf-8",
-            "SOAPAction": f'"http://tempuri.org/{op}"',
-        },
-        timeout=20,
-    )
+def call(op: str, a: int, b: int, attempts: int = 3) -> httpx.Response:
+    """POST SOAP-запроса с повторами: публичный сервис иногда отвечает медленно.
+
+    Если сервис так и не ответил (таймаут/обрыв соединения), тест пропускается,
+    а не падает: это недоступность внешнего сайта, а не дефект проверяемого кода.
+    Ответы с ошибками (HTTP 500 + Fault) повторами не маскируются.
+    """
+    last_error = None
+    for _ in range(attempts):
+        try:
+            return httpx.post(
+                URL,
+                content=ENVELOPE.format(op=op, a=a, b=b),
+                headers={
+                    "Content-Type": "text/xml; charset=utf-8",
+                    "SOAPAction": f'"http://tempuri.org/{op}"',
+                },
+                timeout=httpx.Timeout(30, connect=15),
+            )
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            last_error = exc
+    pytest.skip(f"SOAP-сервис недоступен после {attempts} попыток: {last_error!r}")
 
 
 @allure.feature("SOAP")
